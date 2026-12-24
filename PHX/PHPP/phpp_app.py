@@ -1274,6 +1274,12 @@ class PHPPConnection:
             if not variant.phius_cert.ph_building_data:
                 continue
             ph_bldg: certification.PhxPhBuildingData = variant.phius_cert.ph_building_data
+            wind_class, is_stand_in = ph_bldg.wind_protection_class
+            if is_stand_in:
+                self.xl.warn(
+                    f"\nPHPPVentilationWarning: Wind exposure {ph_bldg.building_exposure_type.name} "
+                    f"uses stand-in protection class {wind_class} (e={ph_bldg.wind_coefficient_e:g})."
+                )
 
             if self.shape.VENTILATION.wind_protection_class:
                 self.ventilation.write_wind_protection_class(

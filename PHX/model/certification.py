@@ -209,17 +209,34 @@ class PhxPhBuildingData:
         return self.summer_ventilation == other.summer_ventilation
 
     @property
-    def wind_coefficient_e(self) -> float:
-        """Wind pressure coefficient E, used for calculating infiltration due to wind pressure."""
+    def wind_protection_class(self) -> tuple[int, bool]:
+        """Map building_exposure_type to (protection_class, is_stand_in).
+
+        The three 'several sides exposed' exposures map directly to classes 1/2/3.
+        'One side exposed' uses the matching screening level as a stand-in, and
+        'USER_DEFINED' falls back to class 1 (no screening, e = 0.10).
+        """
         match self.building_exposure_type:
             case WindExposureType.SEVERAL_SIDES_EXPOSED_NO_SCREENING:
-                return 0.1
+                return (1, False)
             case WindExposureType.SEVERAL_SIDES_EXPOSED_MODERATE_SCREENING:
-                return 0.07
+                return (2, False)
             case WindExposureType.SEVERAL_SIDES_EXPOSED_HIGH_SCREENING:
-                return 0.04
+                return (3, False)
+            case WindExposureType.ONE_SIDE_EXPOSED_NO_SCREENING:
+                return (1, True)
+            case WindExposureType.ONE_SIDE_EXPOSED_MODERATE_SCREENING:
+                return (2, True)
+            case WindExposureType.ONE_SIDE_EXPOSED_HIGH_SCREENING:
+                return (3, True)
             case _:
-                return 0.1
+                return (1, True)
+
+    @property
+    def wind_coefficient_e(self) -> float:
+        """Wind pressure coefficient E, used for calculating infiltration due to wind pressure."""
+        cls, _ = self.wind_protection_class
+        return {1: 0.1, 2: 0.07, 3: 0.04}[cls]
 
 
 # -----------------------------------------------------------------------------
